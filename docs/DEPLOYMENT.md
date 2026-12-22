@@ -40,6 +40,7 @@ cp client/.env.example client/.env
 | `SEED_LEAD_PASSWORD` | `PodLead@123` | Password for the four seeded pod-lead accounts (`lead.alpha|bravo|charlie|delta@pvn.demo`). |
 | `SEED_FORCE` | `false` | Set `true` once to wipe and rebuild the seeded collections. |
 | `SEED_ON_EMPTY` | `true` | Seed the demo dataset automatically on startup when the database has no users/employees. Set `false` to disable. |
+| `SEED_REPAIR_ACCOUNTS` | `true` | Recreate missing configured demo login accounts on startup; existing accounts and passwords are not changed. |
 
 `client/.env`:
 
@@ -79,11 +80,14 @@ Seed notes:
   before listening, so a newly deployed Render/Atlas app has working logins
   immediately. It does not touch a database that already has data; use
   `npm run seed -- --force` to rebuild an existing/seeded database.
+- `SEED_REPAIR_ACCOUNTS` (default `true`): on boot, recreates any configured
+  demo manager/pod-lead login accounts that are missing from a non-empty
+  database. Existing accounts and their passwords are never overwritten.
 
 ## 4. Tests and build
 
 ```bash
-npm test             # server: 82 Vitest + Supertest tests (requires MongoDB)
+npm test             # server: 83 Vitest + Supertest tests (requires MongoDB)
 npm run test:client  # client: 4 format/date helper tests
 npm run build        # Vite production build → client/dist
 ```

@@ -188,7 +188,10 @@ idempotent and date-relative: it seeds the current and next calendar month
 around the run date, forcing `SEED_FORCE=true` to wipe and rebuild. On server
 startup, an empty database (no users and no employees) is seeded automatically
 when `SEED_ON_EMPTY` is enabled (default outside tests), so a fresh local or
-Render/Atlas deployment can sign in without a manual seed step.
+Render/Atlas deployment can sign in without a manual seed step. With
+`SEED_REPAIR_ACCOUNTS` enabled (default outside tests), any missing configured
+demo manager/pod-lead accounts are recreated on boot without altering existing
+accounts or passwords.
 
 - 4 pods (Alpha, Bravo, Charlie, Delta) and 4 pod leads.
 - 32 active + 1 inactive fictional employees (EMP-001 … EMP-033).

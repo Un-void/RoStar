@@ -50,6 +50,13 @@ const env = {
       process.env.SEED_ON_EMPTY !== undefined
         ? !['false', '0', 'no'].includes(String(process.env.SEED_ON_EMPTY).toLowerCase())
         : nodeEnv !== 'test',
+    // Also recreate configured demo login accounts if they are missing from an
+    // existing (partially seeded/restored) database. Existing accounts and
+    // passwords are left untouched.
+    repairAccounts:
+      process.env.SEED_REPAIR_ACCOUNTS !== undefined
+        ? !['false', '0', 'no'].includes(String(process.env.SEED_REPAIR_ACCOUNTS).toLowerCase())
+        : nodeEnv !== 'test',
   },
   isProd,
 };

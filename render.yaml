@@ -46,3 +46,6 @@ services:
       # Seed the demo dataset on first boot when the database is completely empty.
       - key: SEED_ON_EMPTY
         value: true
+      # Recreate missing configured demo login accounts without changing existing ones.
+      - key: SEED_REPAIR_ACCOUNTS
+        value: true

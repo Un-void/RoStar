@@ -343,6 +343,50 @@ async function seed({ force = false } = {}) {
   return { counts, curMonth, nextMonth, credentials: { manager: manager.email, leads: leadUsers.map((user) => user.email) } };
 }
 
+/**
+ * Recreate any configured demo login account that is missing from the database
+ * without touching existing accounts or their passwords. Keeps documented
+ * sign-ins working on partially seeded/restored databases.
+ */
+async function ensureSeedAccounts() {
+  const created = [];
+  const managerEmail = env.seed.managerEmail.toLowerCase().trim();
+  if (!(await User.exists({ email: managerEmail }))) {
+    await User.create({
+      name: 'Meera Raghavan',
+      email: managerEmail,
+      passwordHash: await User.hashPassword(env.seed.managerPassword),
+      role: 'manager',
+      active: true,
+    });
+    created.push(managerEmail);
+  }
+
+  for (const pod of data.pods) {
+    const email = `lead.${pod.name.toLowerCase()}@pvn.demo`;
+    if (await User.exists({ email })) continue;
+    const podDoc = await Pod.findOne({ code: pod.code });
+    if (!podDoc) continue;
+    const lead = data.employees.find((employee) => employee.pod === pod.code && employee.isPodLead);
+    const employeeDoc = lead ? await Employee.findOne({ empId: lead.empId }) : null;
+    await User.create({
+      name: lead?.name || `${pod.name} Lead`,
+      email,
+      passwordHash: await User.hashPassword(env.seed.leadPassword),
+      role: 'pod_lead',
+      pod: podDoc._id,
+      employee: employeeDoc?._id || null,
+      active: true,
+    });
+    created.push(email);
+  }
+
+  if (created.length) {
+    console.log(`[seed] Restored missing demo login accounts: ${created.join(', ')}`);
+  }
+  return { created };
+}
+
 if (require.main === module) {
   const force = process.argv.includes('--force') || env.seed.force;
   seed({ force })
@@ -357,4 +401,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { seed };
+module.exports = { seed, ensureSeedAccounts };

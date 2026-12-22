@@ -9,7 +9,7 @@
   (`MONGODB_URI_TEST` or `roster_intelligence_test`). `beforeAll` drops and
   force-seeds the test database with `NODE_ENV=test`; `afterAll` drops it and
   disconnects.
-- **Result:** **82 / 82 tests passing** across 2 files (~25–30 s).
+- **Result:** **83 / 83 tests passing** across 2 files (~25–30 s).
 
 `server/tests/scheduler.test.js` — 27 pure engine/validation tests (no HTTP):
 
@@ -23,13 +23,13 @@
 | Scenario 6 — validation of tampered rosters | Clean roster passes; flags leave conflict, duplicate, capacity exceeded, missing allocation, skill mismatch, calendar conflict and inactive employee; catches approved leave/unavailable overrides on manual rows. |
 | Scenario 7 — simulation inputs | Re-scheduling only affected dates keeps other dates intact; mid-month rebuild balances weekly offs already taken earlier in the month. |
 
-`server/tests/api.test.js` — 55 integration tests over the HTTP API:
+`server/tests/api.test.js` — 56 integration tests over the HTTP API:
 
-- **Auth & session security (8):** health endpoint, public `/auth/session`
+- **Auth & session security (9):** health endpoint, public `/auth/session`
   probe returning 200 `{ user: null }` when signed out, 401 on every protected
   area, generic invalid-credential error + failed-login audit, input
-  requirement, cookie login with env-seeded credentials, Bearer fallback,
-  logout invalidates cookie.
+  requirement, cookie login with env-seeded credentials, missing demo-account
+  repair without password overwrite, Bearer fallback, logout invalidates cookie.
 - **Role restrictions & pod-lead scoping (10):** pod-lead identity; 403 on every
   manager-only endpoint; read rules but cannot change them; employees, pods,
   allocations filtered to own pod; roster detail scoped and cross-pod filter

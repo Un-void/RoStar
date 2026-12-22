@@ -14,7 +14,8 @@ const mongoose = require('mongoose');
 const request = require('supertest');
 const app = require('../src/app');
 const { connectDatabase, disconnectDatabase } = require('../src/config/db');
-const { seed } = require('../src/seed/seed');
+const { seed, ensureSeedAccounts } = require('../src/seed/seed');
+const User = require('../src/models/User');
 const { monthDates, weekday } = require('../src/utils/dates');
 const Roster = require('../src/models/Roster');
 const RosterEntry = require('../src/models/RosterEntry');
@@ -158,6 +159,19 @@ describe('Authentication and session security', () => {
     expect(res.body.user.role).toBe('manager');
     const tampered = await request(app).get('/api/auth/me').set('Authorization', `${s.manager.token}x`);
     expect(tampered.status).toBe(401);
+  });
+
+  it('restores a missing configured demo account on startup without touching existing accounts', async () => {
+    await User.deleteOne({ email: 'lead.delta@pvn.demo' });
+    const repair = await ensureSeedAccounts();
+    expect(repair.created).toContain('lead.delta@pvn.demo');
+    expect(repair.created).not.toContain(MANAGER.email);
+    const before = await User.findOne({ email: MANAGER.email }).select('+passwordHash').lean();
+    await ensureSeedAccounts();
+    const after = await User.findOne({ email: MANAGER.email }).select('+passwordHash').lean();
+    expect(after.passwordHash).toBe(before.passwordHash);
+    const restored = await loginAs('lead.delta@pvn.demo', LEAD_PASSWORD);
+    expect(restored.user.podName).toBe('Delta');
   });
 
   it('clears the session on logout and rejects the old cookie afterwards', async () => {
