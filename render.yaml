@@ -43,3 +43,6 @@ services:
         sync: false
       - key: SEED_LEAD_PASSWORD
         sync: false
+      # Seed the demo dataset on first boot when the database is completely empty.
+      - key: SEED_ON_EMPTY
+        value: true

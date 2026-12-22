@@ -23,6 +23,7 @@ router.get('/health', (req, res) => res.json({ status: 'ok', time: new Date().to
 // Authentication
 router.post('/auth/login', loginLimiter, auth.login);
 router.post('/auth/logout', auth.logout);
+router.get('/auth/session', auth.session);
 router.get('/auth/me', requireAuth, auth.me);
 
 // Everything below requires a valid session.

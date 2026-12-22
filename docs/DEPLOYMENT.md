@@ -39,6 +39,7 @@ cp client/.env.example client/.env
 | `SEED_MANAGER_EMAIL` / `SEED_MANAGER_PASSWORD` | `manager@pvn.demo` / `Manager@123` | Seed login. **Override for any shared environment.** |
 | `SEED_LEAD_PASSWORD` | `PodLead@123` | Password for the four seeded pod-lead accounts (`lead.alpha|bravo|charlie|delta@pvn.demo`). |
 | `SEED_FORCE` | `false` | Set `true` once to wipe and rebuild the seeded collections. |
+| `SEED_ON_EMPTY` | `true` | Seed the demo dataset automatically on startup when the database has no users/employees. Set `false` to disable. |
 
 `client/.env`:
 
@@ -73,11 +74,16 @@ Seed notes:
   or `npm run seed -- --force` on a fresh database to rebuild.
 - If `SEED_MANAGER_EMAIL` / `SEED_MANAGER_PASSWORD` / `SEED_LEAD_PASSWORD` are
   changed, update the env consistently and re-seed on a fresh database.
+- `SEED_ON_EMPTY` (default `true`): when the API starts against a completely
+  empty database (no users and no employees), it runs the seed automatically
+  before listening, so a newly deployed Render/Atlas app has working logins
+  immediately. It does not touch a database that already has data; use
+  `npm run seed -- --force` to rebuild an existing/seeded database.
 
 ## 4. Tests and build
 
 ```bash
-npm test             # server: 81 Vitest + Supertest tests (requires MongoDB)
+npm test             # server: 82 Vitest + Supertest tests (requires MongoDB)
 npm run test:client  # client: 4 format/date helper tests
 npm run build        # Vite production build → client/dist
 ```
@@ -114,9 +120,12 @@ process.
 
 ### 5.2 Seed the hosted database (once, from your machine)
 
-The seed is date-relative (current month published v1 + next month validated
-draft v1). Point it at Atlas once; the data persists in Atlas for the deployed
-app.
+The API also auto-seeds a completely empty database on startup by default
+(`SEED_ON_EMPTY=true`), including the Render/Railway service. If the database
+already contains stale data or user accounts with older credentials, force a
+rebuild with the command below. The seed is date-relative (current month
+published v1 + next month validated draft v1); the data persists in Atlas for
+the deployed app.
 
 ```powershell
 # PowerShell

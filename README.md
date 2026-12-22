@@ -10,7 +10,7 @@ It's built as two packages: a React + Vite frontend and an Express + MongoDB RES
 API. All the scheduling brain lives in the backend services, so the UI stays thin
 and the rules are testable.
 
-> **Honest status:** built, 85 automated tests passing, production build verified,
+> **Honest status:** built, 86 automated tests passing, production build verified,
 > walked through in Chromium at tablet and desktop widths, and deployed at
 > **[rostar.onrender.com](https://rostar.onrender.com/)** (Render free web
 > service + MongoDB Atlas M0). The free instance sleeps after ~15 minutes idle,
@@ -47,7 +47,10 @@ and the rules are testable.
 
 The seeded emails and passwords come from `SEED_MANAGER_EMAIL`,
 `SEED_MANAGER_PASSWORD` and `SEED_LEAD_PASSWORD`. The login page also has
-one-click fill buttons for the three most useful demo accounts.
+one-click fill buttons for the three most useful demo accounts. An empty
+database is seeded automatically when the server starts (`SEED_ON_EMPTY`,
+enabled by default outside tests); set `SEED_ON_EMPTY=false` to disable it and
+run `npm run seed` explicitly.
 
 ---
 
@@ -325,7 +328,7 @@ queries their own pod, and manager views stay organisation-wide.
 
 ### 8. If you had one additional week to work on this, what would you improve first?
 
-1. **End-to-end browser tests + CI.** There are 81 server tests and 4 client
+1. **End-to-end browser tests + CI.** There are 82 server tests and 4 client
    helper tests, but the browser walkthrough was manual. A checked-in
    Playwright suite and a GitHub Actions workflow (tests + build on every push)
    would protect the important flows first.

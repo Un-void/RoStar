@@ -136,13 +136,13 @@ local-time parsing. This avoids timezone drift between server and browser.
 
 ## API surface
 
-All endpoints are under `/api` and require a session except `/health` and
-`/auth/login`. `M` = manager only; otherwise any authenticated user (pod leads
-are scoped to their pod).
+All endpoints are under `/api` and require a session except `/health`,
+`/auth/login` and the non-throwing `/auth/session` probe. `M` = manager only;
+otherwise any authenticated user (pod leads are scoped to their pod).
 
 | Area | Endpoints |
 | --- | --- |
-| Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `GET /auth/me` |
 | Dashboard | `GET /dashboard?month=&date=` |
 | Employees | `GET /employees`, `GET /employees/:id`, `POST/PATCH/DELETE /employees(/:id)` M, `GET/PUT /employees/:id/availability` (PUT M) |
 | Pods | `GET /pods`, `GET /pods/:id`, `POST/PATCH/DELETE /pods(/:id)` M |
@@ -163,9 +163,10 @@ validation, 401 unauthenticated, 403 forbidden (role or pod scope), 404 missing,
 
 ## Frontend
 
-- `AuthContext` restores the session from `/auth/me`, exposes `login`, `logout`,
-  `isManager`. A 401 from any request broadcasts `rostar:unauthorized`, clearing the
-  session and returning to `/login`.
+- `AuthContext` restores the session from `/auth/session` (200 with `{ user: null }`
+  when signed out, so the login page has no spurious 401 in the console), exposes
+  `login`, `logout`, `isManager`. A 401 from any protected request broadcasts
+  `rostar:unauthorized`, clearing the session and returning to `/login`.
 - `UiContext` owns the selected month (persisted in `localStorage` under
   `rostar.selectedMonth`) and the toast queue.
 - `useFetch(fetcher, deps)` wraps loading/error/reload for page data.
@@ -184,7 +185,10 @@ validation, 401 unauthenticated, 403 forbidden (role or pod scope), 404 missing,
 
 `npm run seed` (from the repo root) runs `server/src/seed/seed.js`. It is
 idempotent and date-relative: it seeds the current and next calendar month
-around the run date, forcing `SEED_FORCE=true` to wipe and rebuild.
+around the run date, forcing `SEED_FORCE=true` to wipe and rebuild. On server
+startup, an empty database (no users and no employees) is seeded automatically
+when `SEED_ON_EMPTY` is enabled (default outside tests), so a fresh local or
+Render/Atlas deployment can sign in without a manual seed step.
 
 - 4 pods (Alpha, Bravo, Charlie, Delta) and 4 pod leads.
 - 32 active + 1 inactive fictional employees (EMP-001 … EMP-033).

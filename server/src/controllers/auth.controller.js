@@ -1,7 +1,8 @@
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Pod = require('../models/Pod');
 const env = require('../config/env');
-const { signToken } = require('../middleware/auth');
+const { signToken, extractToken } = require('../middleware/auth');
 const { asyncHandler, requireFields } = require('../utils/helpers');
 const { badRequest } = require('../utils/errors');
 const audit = require('../services/audit.service');
@@ -13,6 +14,11 @@ const cookieOptions = () => ({
   maxAge: 12 * 60 * 60 * 1000,
   path: '/',
 });
+
+async function sessionUser(user) {
+  const pod = user.pod ? await Pod.findById(user.pod).lean() : null;
+  return { ...user.toSafeJSON(), podName: pod?.name || null };
+}
 
 const login = asyncHandler(async (req, res) => {
   requireFields(req.body, ['email', 'password']);
@@ -35,10 +41,10 @@ const login = asyncHandler(async (req, res) => {
   const token = signToken(user);
   res.cookie(env.cookieName, token, cookieOptions());
 
-  const pod = user.pod ? await Pod.findById(user.pod).lean() : null;
+  const profile = await sessionUser(user);
   await audit.record({ actor: user, action: 'auth.login', entityType: 'User', entityId: user._id, entityLabel: user.email, ip: req.ip });
 
-  res.json({ token, user: { ...user.toSafeJSON(), podName: pod?.name || null } });
+  res.json({ token, user: profile });
 });
 
 const logout = asyncHandler(async (req, res) => {
@@ -46,9 +52,26 @@ const logout = asyncHandler(async (req, res) => {
   res.json({ ok: true });
 });
 
-const me = asyncHandler(async (req, res) => {
-  const pod = req.user.pod ? await Pod.findById(req.user.pod).lean() : null;
-  res.json({ user: { ...req.user.toSafeJSON(), podName: pod?.name || null } });
+/**
+ * Non-throwing session probe for the SPA on first load. Returns 200 with
+ * `{ user: null }` when there is no valid session, avoiding a noisy 401 in the
+ * browser console before the user signs in.
+ */
+const session = asyncHandler(async (req, res) => {
+  const token = extractToken(req);
+  if (!token) return res.json({ user: null });
+  try {
+    const payload = jwt.verify(token, env.jwtSecret);
+    const user = await User.findById(payload.sub).select('-passwordHash');
+    if (!user || !user.active) return res.json({ user: null });
+    return res.json({ user: await sessionUser(user) });
+  } catch {
+    return res.json({ user: null });
+  }
 });
 
-module.exports = { login, logout, me };
+const me = asyncHandler(async (req, res) => {
+  res.json({ user: await sessionUser(req.user) });
+});
+
+module.exports = { login, logout, session, me };

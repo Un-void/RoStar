@@ -43,6 +43,13 @@ const env = {
     managerPassword: process.env.SEED_MANAGER_PASSWORD || 'Manager@123',
     leadPassword: process.env.SEED_LEAD_PASSWORD || 'PodLead@123',
     force: process.env.SEED_FORCE === 'true',
+    // Demo deployments start from an empty Atlas database; seed it once on
+    // boot instead of leaving every login stuck at "Invalid email or password".
+    // Tests never auto-seed because they seed their own isolated database.
+    onEmpty:
+      process.env.SEED_ON_EMPTY !== undefined
+        ? !['false', '0', 'no'].includes(String(process.env.SEED_ON_EMPTY).toLowerCase())
+        : nodeEnv !== 'test',
   },
   isProd,
 };

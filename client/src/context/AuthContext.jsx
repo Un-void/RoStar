@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
     api
-      .get('/auth/me')
+      .get('/auth/session')
       .then((data) => {
         if (!cancelled) setUser(data.user);
       })

@@ -102,6 +102,12 @@ describe('Authentication and session security', () => {
     expect(res.body.status).toBe('ok');
   });
 
+  it('answers the public session probe with 200 and null user when signed out', async () => {
+    const res = await request(app).get('/api/auth/session');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ user: null });
+  });
+
   it('rejects unauthenticated access to every protected area', async () => {
     for (const path of ['/api/employees', '/api/dashboard', '/api/rosters', `/api/coverage?month=${CUR}`, '/api/settings/rules', '/api/reports/summary']) {
       const res = await request(app).get(path);
@@ -141,6 +147,9 @@ describe('Authentication and session security', () => {
     expect(me.status).toBe(200);
     expect(me.body.user.email).toBe(MANAGER.email);
     expect(me.body.user).not.toHaveProperty('passwordHash');
+    const session = await api('get', '/api/auth/session');
+    expect(session.status).toBe(200);
+    expect(session.body.user.email).toBe(MANAGER.email);
   });
 
   it('accepts the Bearer token fallback in addition to cookies', async () => {
